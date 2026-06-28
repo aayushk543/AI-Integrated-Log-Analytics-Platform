@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: logpulse-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: log-analytics
+    command: mongod --setParameter diagnosticDataCollectionEnabled=false
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - logpulse
+
+  redis:
+    image: redis:7-alpine
+    container_name: logpulse-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: redis-cli ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - logpulse
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: logpulse-server
+    ports:
+      - "3001:3001"
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/log-analytics
+      - REDIS_URL=redis://redis:6379
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - PORT=3001
+      - NODE_ENV=production
+      - VECTOR_SEARCH_MODE=hnsw
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - logpulse
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    container_name: logpulse-client
+    ports:
+      - "5173:5173"
+    depends_on:
+      - server
+    networks:
+      - logpulse
+
+volumes:
+  mongodb_data:
+  redis_data:
+
+networks:
+  logpulse:
+    driver: bridge

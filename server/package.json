@@ -1,0 +1,24 @@
+{
+  "name": "log-analytics-server",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "seed": "node scripts/seed-logs.js",
+    "setup-indexes": "node scripts/setup-indexes.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "mongoose": "^8.8.0",
+    "ioredis": "^5.4.0",
+    "bull": "^4.16.0",
+    "socket.io": "^4.8.0",
+    "openai": "^4.73.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.0",
+    "helmet": "^8.0.0",
+    "compression": "^1.7.4",
+    "uuid": "^11.0.0"
+  }
+}
