@@ -2,35 +2,7 @@
 
 A production-grade log analytics platform built with **React + Node.js + MongoDB + Vector Search + LLM API**. Ingests structured logs at high volume, detects anomalies using statistical baselines + LLM explanations, and provides semantic vector search for finding similar log entries.
 
-## 🏗️ Architecture
-
-```
-┌─────────────┐     ┌──────────────────┐     ┌────────────────┐
-│  Log Agents  │────▶│  Ingestion API   │────▶│  Bull Queue    │
-│  / SDKs      │     │  (Rate Limited)  │     │  (Redis)       │
-└─────────────┘     └──────────────────┘     └───────┬────────┘
-                                                      │
-                    ┌──────────────────────────────────┼────────┐
-                    │         Pipeline Worker          │        │
-                    │  ┌──────────┐  ┌──────────────┐  │        │
-                    │  │ Embedding │  │   Anomaly    │  │        │
-                    │  │ Service   │  │  Detection   │──┼──▶ LLM │
-                    │  │ (OpenAI)  │  │ (Statistical)│  │  Explainer
-                    │  └────┬─────┘  └──────────────┘  │        │
-                    └───────┼──────────────────────────┘        │
-                            │                                    │
-                    ┌───────▼────────┐     ┌──────────────────┐ │
-                    │  MongoDB       │     │  HNSW Vector     │ │
-                    │  Time-Series   │     │  Index           │ │
-                    └───────┬────────┘     └──────────────────┘ │
-                            │                                    │
-                    ┌───────▼────────────────────────────────────┘
-                    │  React Dashboard (Vite + Recharts)
-                    │  Real-time via Socket.IO
-                    └───────────────────────────────────
-```
-
-## ✨ Key Features
+## Key Features
 
 - **Rate-Limited Ingestion API** — Token bucket rate limiter + backpressure handling with hysteresis
 - **Processing Pipeline** — Bull queue with multi-stage processing: validate → embed → detect → explain → store
@@ -41,7 +13,7 @@ A production-grade log analytics platform built with **React + Node.js + MongoDB
 - **Real-time Dashboard** — WebSocket-powered charts, gauges, and anomaly timeline
 - **Alert System** — Configurable rules with webhook and in-app notifications
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Prerequisites
 - Node.js 20+
@@ -95,7 +67,7 @@ node scripts/seed-logs.js --count=5000
 | API Server | http://localhost:3001 |
 | Health Check | http://localhost:3001/api/health |
 
-## 📡 API Endpoints
+## API Endpoints
 
 ### Ingestion
 | Method | Endpoint | Description |
@@ -129,7 +101,7 @@ node scripts/seed-logs.js --count=5000
 | POST | `/api/alerts/:id/acknowledge` | Acknowledge alert |
 | POST | `/api/alerts/:id/resolve` | Resolve alert |
 
-## 🧠 HNSW Vector Index
+## HNSW Vector Index
 
 The platform includes a **hand-rolled HNSW** (Hierarchical Navigable Small World) graph implementation for approximate nearest neighbor search. Key parameters:
 
@@ -139,7 +111,7 @@ The platform includes a **hand-rolled HNSW** (Hierarchical Navigable Small World
 - **Distance metric**: Cosine similarity
 - **Persistence**: Chunked serialization to MongoDB
 
-## 📊 Log Format
+## Log Format
 
 ```json
 {
@@ -159,7 +131,7 @@ The platform includes a **hand-rolled HNSW** (Hierarchical Navigable Small World
 }
 ```
 
-## 🛡️ Rate Limiting & Backpressure
+## Rate Limiting & Backpressure
 
 - **Rate Limiter**: Redis-backed sliding window — 1000 req/min per API key
 - **Backpressure**: Hysteresis-based queue depth monitoring
@@ -167,7 +139,7 @@ The platform includes a **hand-rolled HNSW** (Hierarchical Navigable Small World
   - Low water mark: 10K jobs → resume accepting
 - **Headers**: `X-RateLimit-Remaining`, `X-Backpressure-Status`, `Retry-After`
 
-## 📝 Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
